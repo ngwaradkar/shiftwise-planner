@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* --- 1. Main Background & Typography Setup --- */
+.stApp {
+    background: radial-gradient(circle at top center, #1a1532 0%, #0d0a1b 60%, #050409 100%);
+    font-family: 'Inter', sans-serif;
+    color: #e2e8f0;
+}
+
+.stApp::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: 
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+}
+
+/* --- 2. Typography & Headers --- */
+h1, h2, h3, h4, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+h1:first-child, .stMarkdown h1 {
+    font-size: 2.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #d8b4fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 2rem;
+    text-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);
+}
+
+h3 {
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 0.5rem;
+}
+
+/* --- 3. Sidebar UI Customization --- */
+section[data-testid="stSidebar"] {
+    background-color: rgba(10, 8, 20, 0.65) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+/* --- 4. Inputs & Expanders (Glassmorphism) --- */
+/* Number Inputs */
+div[data-baseweb="input"] {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    color: white !important;
+    transition: all 0.2s ease;
+}
+
+div[data-baseweb="input"]:focus-within {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: #8b5cf6 !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
+}
+
+div[data-baseweb="input"] > input {
+    color: white !important;
+    font-family: 'Inter';
+}
+
+/* Expander Containers */
+div[data-testid="stExpander"] {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+div[data-testid="stExpander"]:hover {
+    border-color: rgba(139, 92, 246, 0.3);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+div[data-testid="stExpanderDetails"] {
+    background: transparent;
+}
+
+/* --- 5. Custom Alerts & Metrics --- */
+div[data-testid="stMetricValue"] {
+    font-family: 'Outfit';
+    font-weight: 700;
+    color: #e2e8f0;
+    font-size: 2rem !important;
+}
+
+div[data-testid="stMetricLabel"] {
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+/* Warning / Alert Overrides */
+div[data-testid="stAlert"] {
+    border-radius: 12px;
+    border: 1px solid transparent;
+    backdrop-filter: blur(10px);
+}
+
+/* Info Alert */
+div[data-testid="stAlert"]:has(.st-br) {
+    background-color: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+/* Success Alert */
+div[data-testid="stAlert"]:has(.st-bg) {
+    background-color: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+}
+
+/* Warning Alert */
+div[data-testid="stAlert"]:has(.st-bj) {
+    background-color: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+}
+
+/* Error / Exception */
+div[data-testid="stException"] {
+    background-color: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    color: #fca5a5;
+    padding: 1rem;
+}
+
+/* --- 6. File Uploader Area --- */
+section[data-testid="stFileUploader"] {
+    background: linear-gradient(180deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.03) 100%);
+    border: 2px dashed rgba(168, 85, 247, 0.3);
+    border-radius: 16px;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+}
+
+section[data-testid="stFileUploader"]:hover {
+    border-color: rgba(168, 85, 247, 0.8);
+    background: rgba(168, 85, 247, 0.04);
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.1);
+    transform: translateY(-2px);
+}
+
+section[data-testid="stFileUploader"] span {
+    color: #e2e8f0 !important;
+}
+
+section[data-testid="stFileUploader"] small {
+    color: #94a3b8 !important;
+}
+
+/* --- 7. Buttons (Bouncy & Glowing) --- */
+.stButton > button {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+    background-size: 200% auto;
+    color: white !important;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.stButton > button:hover {
+    background-position: right center;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 25px rgba(139, 92, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.stButton > button:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+.stDownloadButton > button {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.stDownloadButton > button:hover {
+    box-shadow: 0 12px 25px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* --- 8. Table/DataFrame Styling (Seamless Dark Implementation) --- */
+div[data-testid="stDataFrame"] {
+    background: rgba(15, 12, 25, 0.8) !important;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Attempt to force dark mode colors in default table */
+div[data-testid="stDataFrame"] table {
+    color: #e2e8f0 !important;
+    background-color: transparent !important;
+}
+
+div[data-testid="stDataFrame"] th {
+    background-color: rgba(255,255,255,0.05) !important;
+    color: #f8fafc !important;
+    border-bottom: 1px solid #334155 !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    font-family: 'Outfit';
+}
+
+div[data-testid="stDataFrame"] tr:hover td {
+    background-color: rgba(139, 92, 246, 0.1) !important;
+}
+
+div[data-testid="stDataFrame"] td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03) !important;
+}

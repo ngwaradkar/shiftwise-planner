@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ShiftWise Planner — Project Logic Documentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #a5b4fc;
+            --accent: #8b5cf6;
+            --bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --surface: #f8fafc;
+            --green: #059669;
+            --amber: #d97706;
+            --red: #dc2626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
+            background: var(--bg);
+            padding: 40px 60px;
+            font-size: 11pt;
+        }
+
+        @media print {
+            body { padding: 20px 30px; font-size: 10pt; }
+            .page-break { page-break-before: always; }
+            h2 { page-break-after: avoid; }
+            table { page-break-inside: avoid; }
+        }
+
+        /* Header */
+        .doc-header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--primary);
+            background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%);
+            border-radius: 12px;
+        }
+        .doc-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+        .doc-header .subtitle {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .doc-header .meta {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Headings */
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 35px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #334155;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Paragraphs */
+        p { margin-bottom: 12px; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.92em;
+        }
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+        th {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        tr:nth-child(even) { background: var(--surface); }
+        tr:hover { background: #eef2ff; }
+
+        /* Code blocks */
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #6366f1;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.88em;
+            line-height: 1.6;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Callout boxes */
+        .callout {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid;
+            font-size: 0.95em;
+        }
+        .callout-info {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+        .callout-warn {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        .callout-success {
+            background: #f0fdf4;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .callout strong { display: block; margin-bottom: 4px; }
+
+        /* Flow diagram (ASCII) */
+        .flow-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.8;
+        }
+        .flow-box .arrow { color: var(--primary); font-weight: 700; }
+        .flow-box .step {
+            display: inline-block;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 6px 14px;
+            margin: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .flow-box .step-highlight {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Lists */
+        ul, ol { margin: 10px 0 10px 20px; }
+        li { margin-bottom: 5px; }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            padding-top: 15px;
+            border-top: 2px solid var(--border);
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.85em;
+        }
+
+        /* Section divider */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 30px 0;
+        }
+
+        /* Inline badge */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .badge-purple { background: #ede9fe; color: #6d28d9; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<div class="doc-header">
+    <h1>🚀 ShiftWise Planner</h1>
+    <div class="subtitle">KSPG Automotive — Daily Production Planning System</div>
+    <div class="subtitle">Complete Project Logic Documentation</div>
+    <div class="meta">Shiftwise Report &bull; Streamlit Application &bull; Waterfall Scheduling Engine</div>
+</div>
+
+<!-- ============ OVERVIEW ============ -->
+<h2><span class="num">0</span> Architecture Overview</h2>
+<p>
+    ShiftWise Planner is a <strong>Streamlit web application</strong> that reads a raw daily production plan from Excel,
+    schedules parts across <strong>3 shifts</strong> using a <strong>waterfall algorithm</strong>, displays interactive results in a dashboard,
+    and exports a professionally formatted Excel report for the shop floor.
+</p>
+
+<div class="flow-box">
+    <span class="step">📥 Upload Excel</span>
+    <span class="arrow">&nbsp;→&nbsp;</span>
+    <span class="step">Column Mapping</span>
+    <span class="arrow">&nbsp;→&nbsp;</span>
+    <span class="step step-highlight">⚙️ Waterfall Scheduler</span>
+    <span class="arrow">&nbsp;→&nbsp;</span>
+    <span class="step">Output DataFrame</span>
+    <br><br>
+    <span class="step">Output DataFrame</span>
+    <span class="arrow">&nbsp;→&nbsp;</span>
+    <span class="step">📊 Dashboard & Chart</span>
+    <span class="arrow">&nbsp;+&nbsp;</span>
+    <span class="step">📥 Formatted Excel Download</span>
+    <br><br>
+    <span class="step">📥 Upload Actuals</span>
+    <span class="arrow">&nbsp;→&nbsp;</span>
+    <span class="step">📈 Plan vs Actual Dashboard</span>
+</div>
+
+<h3>File Structure</h3>
+<table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>app.py</code></td><td>Main application — scheduler engine, Excel output, Streamlit UI (638 lines)</td></tr>
+    <tr><td><code>assets/style.css</code></td><td>Glassmorphic dark-mode CSS theme (240 lines)</td></tr>
+    <tr><td><code>test_logic.py</code></td><td>Manual test cases for the scheduler algorithm</td></tr>
+    <tr><td><code>generate_test_data.py</code></td><td>Creates <code>test_plan.xlsx</code> with sample data</td></tr>
+    <tr><td><code>linewise_plan_print/</code></td><td>Placeholder sub-project (not yet implemented)</td></tr>
+    <tr><td><code>requirements.txt</code></td><td>Dependencies: streamlit, pandas, openpyxl, xlsxwriter</td></tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 1 ============ -->
+<h2><span class="num">1</span> Configuration & Session State</h2>
+
+<h3>1.1 Line Rates (Parts Per Minute)</h3>
+<p>
+    Stored in <code>DEFAULT_LINE_RATES</code> and editable via the sidebar at runtime.
+    Each production line has a fixed cycle time (parts/minute) used to convert time into part quantities.
+</p>
+<table>
+    <tr><th>Line</th><th>Rate (ppm)</th><th>Line</th><th>Rate (ppm)</th><th>Line</th><th>Rate (ppm)</th></tr>
+    <tr><td>ARJUN-1</td><td>10</td><td>ARJUN-6</td><td>27</td><td>ARJUN-11</td><td>10</td></tr>
+    <tr><td>ARJUN-2</td><td>13</td><td>ARJUN-7</td><td>9</td><td>ARJUN-12</td><td>10</td></tr>
+    <tr><td>ARJUN-3</td><td>11</td><td>ARJUN-8</td><td>11</td><td>AUTOLINE</td><td>32</td></tr>
+    <tr><td>ARJUN-4</td><td>13</td><td>ARJUN-9</td><td>12</td><td>MIBA</td><td>9</td></tr>
+    <tr><td>ARJUN-5</td><td>9</td><td>ARJUN-10</td><td>7</td><td>KS</td><td>30</td></tr>
+</table>
+
+<div class="callout callout-info">
+    <strong>ℹ️ Composite Keys</strong>
+    The system also handles composite line names like <code>ARJUN-2/4</code> and <code>ARJUN-5/7/MIBA</code>
+    by mapping them to the rate of the first line in the composite (e.g., ARJUN-2/4 → 13 ppm).
+</div>
+
+<h3>1.2 Shift Capacities (Minutes per Shift)</h3>
+<p>Stored in <code>DEFAULT_SHIFT_CAPS</code>, also editable at runtime.</p>
+<table>
+    <tr><th>Shift</th><th>Standard Lines</th><th>AUTOLINE</th></tr>
+    <tr><td>Shift 1</td><td><strong>470 minutes</strong></td><td>470 minutes</td></tr>
+    <tr><td>Shift 2</td><td><strong>470 minutes</strong></td><td>470 minutes</td></tr>
+    <tr><td>Shift 3</td><td><strong>380 minutes</strong></td><td><strong>0 minutes</strong> (no night shift)</td></tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 2 ============ -->
+<h2><span class="num">2</span> Input Processing</h2>
+
+<h3>2.1 Column Mapping</h3>
+<p>
+    The uploaded Excel uses user-friendly headers. The system maps them <strong>case-insensitively</strong>
+    to internal canonical names using a dictionary lookup:
+</p>
+<table>
+    <tr><th>User Excel Column</th><th>Internal Name</th><th>Required?</th></tr>
+    <tr><td><code>Line number</code></td><td>Line Name</td><td>✅ Yes</td></tr>
+    <tr><td><code>part Number</code></td><td>Part Number</td><td>No</td></tr>
+    <tr><td><code>Plan Qty</code></td><td>Plan Qty</td><td>✅ Yes</td></tr>
+    <tr><td><code>major</code></td><td>Major Setup</td><td>No</td></tr>
+    <tr><td><code>minor</code></td><td>Minor Setup</td><td>No</td></tr>
+    <tr><td><code>material disc.</code></td><td>Description</td><td>No</td></tr>
+    <tr><td><code>ABB/Boring</code></td><td>ABB/Boring</td><td>No</td></tr>
+</table>
+
+<h3>2.2 Setup Flag Parsing</h3>
+<p>The <code>check_flag()</code> function flexibly interprets major/minor setup columns:</p>
+<ul>
+    <li><strong>Truthy values:</strong> <code>1</code>, <code>1.0</code>, <code>"yes"</code>, <code>"true"</code>, <code>"major"</code>, <code>"minor"</code>, or any <code>float > 0</code></li>
+    <li><strong>Falsy:</strong> Everything else (0, empty, NaN, etc.)</li>
+</ul>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 3 ============ -->
+<div class="page-break"></div>
+<h2><span class="num">3</span> The Waterfall Scheduling Algorithm ⭐</h2>
+<p>
+    This is the <strong>heart of the application</strong> — the <code>run_scheduler()</code> function.
+    It processes each part row sequentially and fills production shifts like water filling buckets.
+</p>
+
+<h3>3.1 Core Concept</h3>
+<p>
+    Parts are scheduled <strong>sequentially per production line</strong>. Each line maintains its own state
+    with 3 shift "buckets" that fill up one after another. When Shift 1's available capacity is exhausted,
+    remaining production <strong>spills over</strong> into Shift 2, then Shift 3.
+</p>
+
+<h3>3.2 Per-Line State Tracking</h3>
+<p>When a line is first encountered, it gets initialized with:</p>
+<pre><code>line_states[line_key] = {
+    'shifts': [
+        {'total': 470, 'deduction': 60, 'used': 0},  // Shift 1
+        {'total': 470, 'deduction': 60, 'used': 0},  // Shift 2
+        {'total': 380, 'deduction': 60, 'used': 0},  // Shift 3
+    ],
+    'shift_idx': 0   // pointer — which shift is currently being filled
+}</code></pre>
+
+<table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td><code>total</code></td><td>Gross shift capacity in minutes (from configuration)</td></tr>
+    <tr><td><code>deduction</code></td><td>Time lost to tool changes — default 60 min, reduced by setup operations</td></tr>
+    <tr><td><code>used</code></td><td>Minutes already consumed by previous parts in this shift</td></tr>
+    <tr><td><code>shift_idx</code></td><td>Pointer to the current shift being filled (shared across all parts on this line)</td></tr>
+</table>
+
+<h3>3.3 Processing Each Part Row</h3>
+
+<h3>Step A — Apply Setup Time</h3>
+<p>If the part requires a changeover, setup time is <strong>consumed first</strong> before any production:</p>
+<table>
+    <tr><th>Setup Type</th><th>Time Consumed (minutes)</th><th>Deduction Override</th></tr>
+    <tr>
+        <td><span class="badge badge-amber">Major Setup</span></td>
+        <td><strong>240 minutes</strong></td>
+        <td>Shift deduction reduced to <strong>30 min</strong> (from 60)</td>
+    </tr>
+    <tr>
+        <td><span class="badge badge-green">Minor Setup</span></td>
+        <td><strong>60 minutes</strong></td>
+        <td>Shift deduction reduced to <strong>45 min</strong> (from 60, only if current > 45)</td>
+    </tr>
+    <tr>
+        <td><span class="badge badge-purple">None</span></td>
+        <td>0 minutes</td>
+        <td>Standard 60 min deduction remains</td>
+    </tr>
+</table>
+
+<div class="callout callout-warn">
+    <strong>⚠️ Why does setup REDUCE the deduction?</strong>
+    The standard 60-minute deduction accounts for tool changes. When a major or minor setup already includes
+    a tool change, the additional deduction is reduced — the setup itself already covers that time.
+    So the shift gains back usable production minutes.
+</div>
+
+<h3>Step B — Calculate Production Time</h3>
+<pre><code>production_time = plan_qty / line_rate    (in minutes)
+
+Example: 1000 parts on ARJUN-1 (rate = 10 ppm)
+         → 1000 / 10 = 100 minutes needed</code></pre>
+
+<h3>Step C — The <code>consume_time()</code> Waterfall</h3>
+<p>
+    This inner function is the core engine. It takes the required minutes and fills shifts left-to-right,
+    tracking how many minutes were consumed in each shift:
+</p>
+
+<pre><code>WHILE minutes_to_consume > 0 AND shift_idx < 3:
+    current_shift = shifts[shift_idx]
+
+    // Apply setup deduction adjustments to current shift
+    IF major_setup  → current_shift.deduction = 30
+    IF minor_setup AND current_shift.deduction > 45 → deduction = 45
+
+    // Calculate available time
+    capacity  = total - deduction
+    remaining = capacity - used
+
+    IF remaining <= 0:
+        shift_idx++          // Shift is full, move to next
+        CONTINUE
+
+    can_take = MIN(minutes_to_consume, remaining)
+    used += can_take
+    minutes_to_consume -= can_take
+
+    // Track consumed time per shift for output
+    consumed_s[shift_idx] += can_take
+
+    IF minutes_to_consume > 0:
+        shift_idx++          // Exhausted this shift, advance
+
+RETURN (consumed_s1, consumed_s2, consumed_s3, leftover_time)</code></pre>
+
+<div class="callout callout-success">
+    <strong>✅ Key Behavior</strong>
+    The <code>shift_idx</code> pointer is <strong>shared across all parts</strong> on the same line.
+    When Part A fills half of Shift 2, Part B starts exactly where Part A left off in Shift 2.
+    This creates the continuous "waterfall" effect.
+</div>
+
+<h3>Step D — Convert Time Back → Quantities</h3>
+<pre><code>q1 = int(consumed_s1 * rate)    // Parts produced in Shift 1
+q2 = int(consumed_s2 * rate)    // Parts produced in Shift 2
+q3 = int(consumed_s3 * rate)    // Parts produced in Shift 3</code></pre>
+<p>
+    Uses <code>int()</code> (floor truncation), so <code>q1 + q2 + q3</code> may be slightly less than
+    <code>plan_qty</code> due to rounding. If <code>leftover_time > 0</code>, not all parts could be scheduled
+    within the 3 shifts.
+</p>
+
+<div class="divider"></div>
+
+<!-- ============ WORKED EXAMPLE ============ -->
+<h2><span class="num">4</span> Worked Example</h2>
+
+<h3>Scenario: ARJUN-1, 100 parts, No Setup (rate = 10 ppm)</h3>
+<p>Total production time needed: <code>100 parts / 10 ppm = 1000 minutes</code></p>
+
+<table>
+    <tr><th>Step</th><th>Shift 1</th><th>Shift 2</th><th>Shift 3</th></tr>
+    <tr><td>Gross capacity</td><td>470 min</td><td>470 min</td><td>380 min</td></tr>
+    <tr><td>Deduction (standard)</td><td>-60 min</td><td>-60 min</td><td>-60 min</td></tr>
+    <tr><td><strong>Net available</strong></td><td><strong>410 min</strong></td><td><strong>410 min</strong></td><td><strong>320 min</strong></td></tr>
+    <tr><td>Consume 1000 min from S1</td><td>410 min used → <strong>41 parts</strong></td><td>—</td><td>—</td></tr>
+    <tr><td>Spillover: 590 min → S2</td><td>—</td><td>410 min used → <strong>41 parts</strong></td><td>—</td></tr>
+    <tr><td>Spillover: 180 min → S3</td><td>—</td><td>—</td><td>180 min used → <strong>18 parts</strong></td></tr>
+    <tr style="background: #f0fdf4; font-weight: 600;"><td>Total</td><td colspan="3">41 + 41 + 18 = <strong>100 parts</strong> ✅</td></tr>
+</table>
+
+<h3>Scenario: ARJUN-1, 3000 parts, Major Setup (rate = 10 ppm)</h3>
+<p>Setup consumes <strong>240 min</strong> first; deduction reduced to <strong>30 min</strong>.</p>
+<table>
+    <tr><th>Step</th><th>Shift 1</th><th>Shift 2</th><th>Shift 3</th></tr>
+    <tr><td>Gross capacity</td><td>470 min</td><td>470 min</td><td>380 min</td></tr>
+    <tr><td>Deduction (major)</td><td>-30 min</td><td>-60 min (std)</td><td>-60 min (std)</td></tr>
+    <tr><td><strong>Net available</strong></td><td><strong>440 min</strong></td><td><strong>410 min</strong></td><td><strong>320 min</strong></td></tr>
+    <tr><td>Consume 240 min setup from S1</td><td>240 min used, 200 min left</td><td>—</td><td>—</td></tr>
+    <tr><td>Production time: 3000/10 = 300 min</td><td>200 min → <strong>2000 parts</strong></td><td>100 min → <strong>1000 parts</strong></td><td>—</td></tr>
+    <tr style="background: #f0fdf4; font-weight: 600;"><td>Total</td><td colspan="3">2000 + 1000 = <strong>3000 parts</strong> ✅</td></tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 5 ============ -->
+<div class="page-break"></div>
+<h2><span class="num">5</span> Excel Report Generation</h2>
+<p>
+    The <code>create_production_excel()</code> function generates a formatted <code>.xlsx</code> report
+    using the <strong>xlsxwriter</strong> engine with professional formatting.
+</p>
+
+<h3>5.1 Report Structure</h3>
+<pre><code>┌──────────────────────────────────────────────────────────────────┐
+│   KSPG AUTOMOTIVE - DAILY PRODUCTION PLAN        (Title Row)    │
+│   Plan Date: 18-Mar-2026                       (Subtitle Row)   │
+├──────┬──────┬──────┬─────┬────┬────┬────┬────┬────┬────┬────┬───┤
+│ Line │ Part │ Desc │ Qty │Maj │Min │ S1 │Act │ S2 │Act │ S3 │...│
+├──────┼──────┼──────┼─────┼────┼────┼────┼────┼────┼────┼────┼───┤
+│ (Data rows grouped by Line)                                     │
+│ ═══ ARJUN-1 Total ═════════════════════════════════   (yellow)  │
+│ ═══ ARJUN-2 Total ═════════════════════════════════             │
+│ ...                                                             │
+│ ═══ GRAND TOTAL ═══════════════════════════════════   (green)   │
+├──────────────────────────────────────────────────────────────────┤
+│ (MIBA / KS rows — offline lines)                                │
+│ ═══ KS & MIBA Total ══════════════════════════════   (green)    │
+└──────────────────────────────────────────────────────────────────┘</code></pre>
+
+<h3>5.2 Sorting Logic</h3>
+<ol>
+    <li><strong>ARJUN-*</strong> lines → sorted numerically (1, 2, 3, ... 12)</li>
+    <li><strong>AUTOLINE</strong> → placed after all ARJUN lines</li>
+    <li><strong>MIBA / KS</strong> → separated into an "offline" section at the bottom</li>
+    <li>Within the same line → <strong>original input order</strong> is preserved</li>
+</ol>
+
+<h3>5.3 "Actual" Columns</h3>
+<p>
+    Every plan column (<code>S1 Plan</code>, <code>S2 Plan</code>, <code>S3 Plan</code>, <code>Total Plan Qty</code>)
+    is paired with an <strong>empty "Actual" column</strong> designed to be filled in by hand on the shop floor
+    after each shift completes.
+</p>
+
+<h3>5.4 Excel Formatting</h3>
+<table>
+    <tr><th>Format</th><th>Usage</th><th>Style</th></tr>
+    <tr><td>Title</td><td>Row 1 header</td><td>Bold, 16pt, white on dark blue (#1f4e78)</td></tr>
+    <tr><td>Subtitle</td><td>Date row</td><td>Bold, 12pt, light blue background</td></tr>
+    <tr><td>Headers</td><td>Column headers</td><td>Bold, text-wrap, yellow background (#fff2cc)</td></tr>
+    <tr><td>Data</td><td>Normal cells</td><td>Centered, bordered</td></tr>
+    <tr><td>Line Total</td><td>Per-line subtotals</td><td>Bold, yellow highlight (#ffff00)</td></tr>
+    <tr><td>Grand Total</td><td>Overall totals</td><td>Bold, green highlight (#e2efda)</td></tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 6 ============ -->
+<h2><span class="num">6</span> Actuals Tracking Dashboard</h2>
+<p>
+    The bottom section of the app provides a <strong>second file uploader</strong> to re-upload the
+    completed production plan with actual achievement numbers filled in.
+</p>
+
+<h3>Processing Flow</h3>
+<ol>
+    <li>Reads the exported Excel, <strong>skipping 2 header rows</strong> (to match the generated format)</li>
+    <li>Parses <code>Total Plan Qty</code> and <code>Actual Achievment</code> columns as numeric values</li>
+    <li>Groups data by <code>Line Name</code></li>
+    <li>Displays a <strong>bar chart</strong> comparing Plan vs Actual per line</li>
+    <li>Shows 3 KPI metric cards:</li>
+</ol>
+<table>
+    <tr><th>Metric</th><th>Calculation</th></tr>
+    <tr><td>Total Planned</td><td>Sum of all <code>Total Plan Qty</code></td></tr>
+    <tr><td>Total Achieved</td><td>Sum of all <code>Actual Achievment</code></td></tr>
+    <tr><td>Achievement %</td><td><code>(Total Achieved / Total Planned) × 100</code></td></tr>
+</table>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 7 ============ -->
+<h2><span class="num">7</span> User Interface & Theming</h2>
+
+<h3>7.1 Sidebar Controls</h3>
+<ul>
+    <li><strong>Shift Capacities (mins)</strong> — Number inputs for S1, S2, S3 gross capacity and Autoline S3</li>
+    <li><strong>Line Rates (parts/min)</strong> — One number input per production line, alphabetically sorted</li>
+</ul>
+<p>All values are stored in <code>st.session_state</code> and take effect immediately on the next run.</p>
+
+<h3>7.2 Main Dashboard</h3>
+<ul>
+    <li><strong>Process Parameters</strong> expander with two tabs: Line Rates (metric grid) and Planning Logic reference</li>
+    <li><strong>File Uploader</strong> for the raw plan Excel</li>
+    <li><strong>Date Picker</strong> for the plan date (defaults to today)</li>
+    <li><strong>Results Table</strong> — interactive Streamlit dataframe</li>
+    <li><strong>Bar Chart</strong> — shift utilization by line (grouped: S1, S2, S3)</li>
+    <li><strong>Download Button</strong> for the formatted Excel report</li>
+</ul>
+
+<h3>7.3 CSS Theme (style.css)</h3>
+<p>
+    A premium <strong>dark glassmorphic</strong> design with:
+</p>
+<ul>
+    <li><strong>Fonts:</strong> Outfit (headers) + Inter (body)</li>
+    <li><strong>Background:</strong> Deep purple radial gradient with subtle ambient glows</li>
+    <li><strong>Sidebar:</strong> Frosted-glass effect with backdrop blur</li>
+    <li><strong>Buttons:</strong> Gradient fill (indigo → purple → fuchsia) with bounce hover animation</li>
+    <li><strong>Download buttons:</strong> Green gradient with glow effect</li>
+    <li><strong>File uploader:</strong> Dashed purple border with hover lift animation</li>
+    <li><strong>Tables:</strong> Dark semi-transparent background with purple hover rows</li>
+</ul>
+
+<div class="divider"></div>
+
+<!-- ============ SECTION 8 ============ -->
+<h2><span class="num">8</span> Test & Utility Files</h2>
+
+<h3>8.1 test_logic.py</h3>
+<p>A manual test harness (not pytest) with 4 test cases:</p>
+<table>
+    <tr><th>#</th><th>Test Case</th><th>What It Verifies</th></tr>
+    <tr><td>1</td><td>Cycle Time Mapping</td><td>Case insensitivity, composite keys like <code>arjun-2/4</code></td></tr>
+    <tr><td>2</td><td>Waterfall Overflow</td><td>100 parts on ARJUN-1 spanning all 3 shifts correctly</td></tr>
+    <tr><td>3</td><td>Autoline S3 = 0</td><td>No production scheduled in Shift 3 for Autoline</td></tr>
+    <tr><td>4</td><td>Major Setup + Overflow</td><td>3000 parts with 240 min major setup consuming time first</td></tr>
+</table>
+
+<h3>8.2 generate_test_data.py</h3>
+<p>
+    Creates <code>test_plan.xlsx</code> with 3 sample rows: ARJUN-1 standard run,
+    ARJUN-1 with major setup, and AUTOLINE (shift 3 zero test).
+</p>
+
+<h3>8.3 linewise_plan_print/</h3>
+<p>
+    A <strong>placeholder sub-project</strong> with only TODO stubs in <code>main.py</code>.
+    Intended for future line-wise plan printing functionality — not yet implemented.
+</p>
+
+<!-- ============ FOOTER ============ -->
+<div class="footer">
+    <strong>ShiftWise Planner</strong> — Project Logic Documentation<br>
+    Generated on 18 March 2026 &bull; KSPG Automotive Daily Production Planning System
+</div>
+
+</body>
+</html>
